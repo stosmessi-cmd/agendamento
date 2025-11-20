@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Agendamentos</title>
+<style>
+    body { font-family: Arial; background: #f6f6f6; margin: 20px; }
+    h2 { color: #444; }
+    .caixa { background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; }
+    input, select { padding: 8px; margin: 5px; width: 95%; }
+    button { padding: 10px; background: #0A84FF; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #0066cc; }
+    .msg { background:#d4ffd4; padding:10px; margin-bottom:20px; border-left:5px solid green; }
+</style>
+<script>
+function carregarHorarios() {
+    let data = document.getElementById("data").value;
+    fetch("/horarios?data=" + data)
+        .then(r => r.json())
+        .then(lista => {
+            let h = document.getElementById("hora");
+            h.innerHTML = "";
+            lista.forEach(item => {
+                let hora = item.split(" ")[1].slice(0,5);
+                h.innerHTML += `<option value="${hora}">${hora}</option>`;
+            });
+        });
+}
+</script>
+</head>
+<body>
+
+{% if msg %}
+<div class="msg">{{ msg }}</div>
+{% endif %}
+
+<h1>Sistema de Agendamentos</h1>
+
+<div class="caixa">
+    <h2>Cadastrar Cliente</h2>
+    <form action="/cadastrar_cliente" method="POST">
+        <input type="text" name="nome" placeholder="Nome" required>
+        <input type="email" name="email" placeholder="E-mail" required>
+        <input type="text" name="telefone" placeholder="Telefone" required>
+        <button type="submit">Cadastrar</button>
+    </form>
+</div>
+
+<div class="caixa">
+    <h2>Agendar Serviço</h2>
+
+    <form action="/agendar" method="POST">
+        <select name="cliente_id" required>
+            <option value="">Selecione o cliente</option>
+            {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nome }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="text" name="servico" placeholder="Serviço (ex: Corte de cabelo)" required>
+
+        <input type="date" id="data" name="data" onchange="carregarHorarios()" required>
+
+        <select id="hora" name="hora" required>
+            <option value="">Selecione o horário</option>
+        </select>
+
+        <button type="submit">Agendar</button>
+    </form>
+</div>
+
+<div class="caixa">
+    <h2>Clientes Cadastrados</h2>
+    {% for c in clientes %}
+    <p><b>{{ c.id }}</b> - {{ c.nome }} ({{ c.telefone }})</p>
+    {% endfor %}
+</div>
+
+<div class="caixa">
+    <h2>Agendamentos</h2>
+    {% for a in agendamentos %}
+    <p>
+        <b>{{ a.id }}</b> - Cliente {{ a.cliente_id }} •
+        {{ a.servico }} •
+        {{ a.data_hora }}
+    </p>
+    {% endfor %}
+</div>
+
+</body>
+</html>
